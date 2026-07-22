@@ -31,6 +31,21 @@ python manage.py runserver
 
 Demo accounts created by `seed_demo_data` (password `demopass123`): `demo_owner`, `demo_agent` (has a public profile at `/accounts/agents/skyline-realty/`), `demo_seeker`.
 
+## Railway deploy
+
+1. Create a Railway project and add a PostgreSQL database.
+2. Set the environment variables from `.env.example`, especially `SECRET_KEY`, `DATABASE_URL`, `ALLOWED_HOSTS`, and `CSRF_TRUSTED_ORIGINS`.
+3. If you want uploaded images to persist, add a Railway volume and point `MEDIA_ROOT` at that mount path.
+4. Deploy with the `Procfile` start command, which runs migrations, collects static files, and starts `gunicorn`.
+5. After the first deploy, run `python manage.py seed_demo_data` once if you want the demo users and listings in production.
+
+For a Railway hostname like `your-app.up.railway.app`, use:
+
+```bash
+ALLOWED_HOSTS=your-app.up.railway.app
+CSRF_TRUSTED_ORIGINS=https://your-app.up.railway.app
+```
+
 ## CSV import/export
 
 - Sample import file: [`data/sample_properties.csv`](data/sample_properties.csv)
