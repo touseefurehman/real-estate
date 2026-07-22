@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Real Estate News | {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <h1 class="h3 mb-4">Real Estate News</h1>
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+        {% for post in page_obj %}
+        <div class="col">
+            <div class="card h-100">
+                {% if post.cover_image %}<img src="{{ post.cover_image.url }}" class="card-img-top" style="height:180px;object-fit:cover;">{% endif %}
+                <div class="card-body">
+                    <h5 class="card-title"><a href="{{ post.get_absolute_url }}" class="text-decoration-none text-dark">{{ post.title }}</a></h5>
+                    <p class="card-text small text-muted">{{ post.excerpt|default:post.content|truncatewords:20 }}</p>
+                    <p class="small text-muted">{{ post.published_at|date:"M d, Y" }}</p>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <p class="text-muted">No articles published yet.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

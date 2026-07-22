@@ -1,0 +1,30 @@
+{% load humanize %}
+<div class="card property-card shadow-sm">
+    <a href="{{ property.get_absolute_url }}">
+        {% if property.primary_image %}
+            <img src="{{ property.primary_image.image.url }}" class="card-img-top" alt="{{ property.title }}">
+        {% else %}
+            <div class="card-img-top bg-secondary-subtle d-flex align-items-center justify-content-center" style="height:200px;">
+                <i class="bi bi-house display-5 text-secondary"></i>
+            </div>
+        {% endif %}
+    </a>
+    <div class="card-body d-flex flex-column">
+        <div class="mb-1">
+            {% if property.is_active_featured %}<span class="badge badge-featured">Featured</span>{% endif %}
+            {% if property.is_verified_property %}<span class="badge badge-verified">Verified</span>{% endif %}
+            <span class="badge bg-secondary">{{ property.get_listing_type_display }}</span>
+        </div>
+        <h5 class="card-title">
+            <a href="{{ property.get_absolute_url }}" class="text-decoration-none text-dark">{{ property.title }}</a>
+        </h5>
+        <p class="text-muted small mb-1"><i class="bi bi-geo-alt"></i> {{ property.city }}, {{ property.state }}</p>
+        <p class="fw-bold text-primary mb-2">${{ property.price|intcomma }}{% if property.listing_type == 'rent' %}/mo{% endif %}</p>
+        <p class="small text-muted mb-3">
+            {% if property.bedrooms %}<i class="bi bi-door-closed"></i> {{ property.bedrooms }} bd &nbsp;{% endif %}
+            {% if property.bathrooms %}<i class="bi bi-droplet"></i> {{ property.bathrooms }} ba &nbsp;{% endif %}
+            {% if property.property_size %}<i class="bi bi-arrows-angle-expand"></i> {{ property.property_size }} m²{% endif %}
+        </p>
+        <a href="{{ property.get_absolute_url }}" class="btn btn-outline-primary btn-sm mt-auto">View Details</a>
+    </div>
+</div>

@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}{{ property.title }} | {{ SITE_NAME }}{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+{% endblock %}
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a href="{% url 'core:home' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'listings:search' %}">Search</a></li>
+            <li class="breadcrumb-item active">{{ property.title }}</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex justify-content-between align-items-start flex-wrap mb-3">
+        <div>
+            <h1 class="h3 mb-1">{{ property.title }}
+                {% if property.is_active_featured %}<span class="badge badge-featured">Featured</span>{% endif %}
+                {% if property.is_verified_property %}<span class="badge badge-verified">Verified Property</span>{% endif %}
+            </h1>
+            <p class="text-muted mb-0"><i class="bi bi-geo-alt"></i> {{ property.address }} {{ property.city }}, {{ property.state }}, {{ property.country }}</p>
+        </div>
+        <div class="text-end">
+            <p class="display-6 text-primary mb-0">${{ property.price|intcomma }}{% if property.listing_type == 'rent' %}<span class="fs-6 text-muted">/mo</span>{% endif %}</p>
+            <span class="badge bg-secondary">{{ property.get_listing_type_display }}</span>
+            <span class="badge bg-secondary">{{ property.property_type.name }}</span>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            {% if property.images.all %}
+            <div class="row g-2 mb-2">
+                <div class="col-12">
+                    <img src="{{ property.primary_image.image.url }}" id="mainImage" class="img-fluid rounded w-100" style="max-height:420px;object-fit:cover;">
+                </div>
+                {% for image in property.images.all %}
+                <div class="col-3">
+                    <img src="{{ image.image.url }}" class="img-fluid rounded gallery-thumb w-100"
+                         onclick="document.getElementById('mainImage').src=this.src">
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% for video in property.videos.all %}
+                {% if video.video_url %}
+                <div class="ratio ratio-16x9 mb-3">
+                    <iframe src="{{ video.video_url }}" allowfullscreen></iframe>
+                </div>
+                {% elif video.video_file %}
+                <video controls class="w-100 rounded mb-3"><source src="{{ video.video_file.url }}"></video>
+                {% endif %}
+            {% endfor %}
+
+            <h2 class="h5 mt-4">Description</h2>
+            <p>{{ property.description|linebreaks }}</p>
+
+            <h2 class="h5 mt-4">Details</h2>
+            <div class="row g-3 mb-3">
+                {% if property.bedrooms %}<div class="col-6 col-md-3"><i class="bi bi-door-closed"></i> {{ property.bedrooms }} Bedrooms</div>{% endif %}
+                {% if property.bathrooms %}<div class="col-6 col-md-3"><i class="bi bi-droplet"></i> {{ property.bathrooms }} Bathrooms</div>{% endif %}
+                {% if property.property_size %}<div class="col-6 col-md-3"><i class="bi bi-arrows-angle-expand"></i> {{ property.property_size }} m² (property)</div>{% endif %}
+                {% if property.land_size %}<div class="col-6 col-md-3"><i class="bi bi-map"></i> {{ property.land_size }} m² (land)</div>{% endif %}
+                <div class="col-6 col-md-3"><i class="bi bi-house-door"></i> {{ property.get_furnished_display }}</div>
+                <div class="col-6 col-md-3"><i class="bi bi-calendar"></i> Posted {{ property.published_at|date:"M d, Y"|default:property.created_at|date:"M d, Y" }}</div>
+            </div>
+
+            {% if property.amenities.all %}
+            <h2 class="h5 mt-4">Amenities</h2>
+            <div class="mb-3">
+                {% for amenity in property.amenities.all %}
+                <span class="badge bg-light text-dark border me-1 mb-1"><i class="bi {{ amenity.icon|default:'bi-check2' }}"></i> {{ amenity.name }}</span>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% if property.latitude and property.longitude %}
+            <h2 class="h5 mt-4">Location</h2>
+            <div id="map-view" class="mb-4"></div>
+            {% endif %}
+
+            <div class="alert alert-secondary small mt-4">
+                <i class="bi bi-info-circle"></i> Verification does not automatically guarantee ownership or the
+                legal condition of a property. See our <a href="{% url 'pages:fraud_safety' %}">Fraud and Safety Guidelines</a>.
+            </div>
+
+            <button class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#reportModal">
+                <i class="bi bi-flag"></i> Report Listing
+            </button>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        {{ property.owner.profile.company_name|default:property.owner.get_full_name|default:property.owner.username }}
+                        {% if property.owner.is_identity_verified %}<span class="badge badge-verified">Verified</span>{% endif %}
+                    </h5>
+                    {% if property.owner.profile.public_slug %}
+                        <a href="{{ property.owner.profile.get_absolute_url }}" class="small">View public profile</a>
+                    {% endif %}
+
+                    <div class="d-grid gap-2 mt-3">
+                        {% if property.owner.phone_number %}
+                        <a href="tel:{{ property.owner.phone_number }}" class="btn btn-outline-primary"><i class="bi bi-telephone"></i> Call</a>
+                        {% endif %}
+                        {% if whatsapp_number %}
+                        <a href="https://wa.me/{{ whatsapp_number }}" target="_blank" class="btn btn-success"><i class="bi bi-whatsapp"></i> WhatsApp</a>
+                        {% endif %}
+                        {% if user.is_authenticated %}
+                        <a href="{% url 'favorites:toggle' property.slug %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-heart{% if is_saved %}-fill text-danger{% endif %}"></i> {% if is_saved %}Saved{% else %}Save Property{% endif %}
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">Contact / Request Info</div>
+                <div class="card-body">
+                    <form method="post" action="{% url 'inquiries:create' property.slug %}">
+                        {% csrf_token %}
+                        <div class="mb-2">
+                            <input type="text" name="name" class="form-control form-control-sm" placeholder="Your name" required
+                                   value="{% if user.is_authenticated %}{{ user.get_full_name|default:user.username }}{% endif %}">
+                        </div>
+                        <div class="mb-2">
+                            <input type="email" name="email" class="form-control form-control-sm" placeholder="Your email" required
+                                   value="{% if user.is_authenticated %}{{ user.email }}{% endif %}">
+                        </div>
+                        <div class="mb-2">
+                            <input type="text" name="phone" class="form-control form-control-sm" placeholder="Your phone (optional)">
+                        </div>
+                        <div class="mb-2">
+                            <select name="inquiry_type" class="form-select form-select-sm">
+                                <option value="message">Send Message</option>
+                                <option value="info_request">Request More Information</option>
+                                <option value="schedule_visit">Schedule a Visit</option>
+                            </select>
+                        </div>
+                        <div class="mb-2">
+                            <textarea name="message" class="form-control form-control-sm" rows="3" placeholder="Message" required>Hi, I'm interested in this property.</textarea>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small text-muted mb-0">Preferred visit date (optional)</label>
+                            <input type="datetime-local" name="preferred_visit_date" class="form-control form-control-sm">
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-sm w-100">Send</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="reportModal" tabindex="-1">
+    <div class="modal-dialog">
+        <form method="post" action="{% url 'reports:report_listing' property.slug %}" class="modal-content">
+            {% csrf_token %}
+            <div class="modal-header"><h5 class="modal-title">Report this Listing</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <select name="reason" class="form-select mb-2" required>
+                    <option value="">Select a reason...</option>
+                    <option value="fraud">Suspected Fraud</option>
+                    <option value="wrong_info">Incorrect Information</option>
+                    <option value="already_sold">Already Sold / Rented</option>
+                    <option value="duplicate">Duplicate Listing</option>
+                    <option value="inappropriate">Inappropriate Content</option>
+                    <option value="other">Other</option>
+                </select>
+                <textarea name="details" class="form-control" rows="3" placeholder="Additional details (optional)"></textarea>
+            </div>
+            <div class="modal-footer">
+                <button type="submit" class="btn btn-danger">Submit Report</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+{% if property.latitude and property.longitude %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    const map = L.map('map-view').setView([{{ property.latitude }}, {{ property.longitude }}], 15);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+    L.marker([{{ property.latitude }}, {{ property.longitude }}]).addTo(map);
+</script>
+{% endif %}
+{% endblock %}

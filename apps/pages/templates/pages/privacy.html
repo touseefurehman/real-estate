@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Privacy Policy | {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <h1 class="h3 mb-4">Privacy Policy</h1>
+            <p class="text-muted small">Last updated: {% now "F d, Y" %}</p>
+            <p><em>This is placeholder legal text. Have it reviewed by a qualified lawyer in your jurisdiction before launch.</em></p>
+            <h2 class="h5 mt-4">Information We Collect</h2>
+            <p>Account details (name, email, phone), listing content and media you upload, and inquiry/contact
+                messages exchanged through the platform.</p>
+            <h2 class="h5 mt-4">How We Use Information</h2>
+            <p>To operate the marketplace: publishing listings, routing inquiries to owners/agents, sending
+                verification and saved-search alert emails, and processing payments.</p>
+            <h2 class="h5 mt-4">Sharing</h2>
+            <p>Contact details you submit through an inquiry are shared with the property owner or agent you're
+                contacting. We do not sell personal data to third parties.</p>
+            <h2 class="h5 mt-4">Your Choices</h2>
+            <p>You can edit or delete your profile, saved searches, and saved properties at any time from your account.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

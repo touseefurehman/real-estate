@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+{% block title %}List Your Property | {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7">
+            <h1 class="h3 mb-2">List Your Property</h1>
+            <p class="text-muted small mb-4">Step {{ wizard.steps.step1 }} of {{ wizard.steps.count }} —
+                {% if wizard.steps.current == 'category' %}Select category
+                {% elif wizard.steps.current == 'info' %}Property information
+                {% elif wizard.steps.current == 'media' %}Photos & video
+                {% elif wizard.steps.current == 'location' %}Location
+                {% elif wizard.steps.current == 'package' %}Choose a package
+                {% endif %}
+            </p>
+            <div class="progress mb-4" style="height:6px;">
+                <div class="progress-bar" style="width: {% widthratio wizard.steps.step1 wizard.steps.count 100 %}%"></div>
+            </div>
+            <form action="" method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                {{ wizard.management_form }}
+                {{ wizard.form|crispy }}
+                <div class="d-flex justify-content-between mt-4">
+                    {% if wizard.steps.prev %}
+                        <button name="wizard_goto_step" type="submit" value="{{ wizard.steps.prev }}" class="btn btn-outline-secondary">Back</button>
+                    {% else %}
+                        <span></span>
+                    {% endif %}
+                    <button type="submit" class="btn btn-primary">
+                        {% if wizard.steps.current == wizard.steps.last %}Submit for Review{% else %}Next{% endif %}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

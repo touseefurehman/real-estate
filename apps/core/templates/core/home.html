@@ -1,0 +1,288 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ SITE_NAME }} - Find Your Next Home, Property, or Land{% endblock %}
+{% block content %}
+
+<section class="hero-home">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <div class="hero-brand d-inline-flex align-items-center gap-3 mb-3">
+                    <img src="{% static 'images/bel-afe-logo.png' %}" alt="{{ SITE_NAME }} logo" class="hero-brand-logo">
+                    <div>
+                        <div class="small text-uppercase text-muted fw-semibold">Bel-Afe</div>
+                        <div class="fw-bold text-primary">Real estate marketplace</div>
+                    </div>
+                </div>
+                <span class="hero-kicker">Trusted listings for homes, land, and commercial spaces</span>
+                <h1 class="display-4 fw-bold mt-3">Find your next property with a calmer, smarter search experience.</h1>
+                <p class="lead hero-copy mt-3 mb-4">
+                    Browse verified homes for sale and rent, compare locations, and connect with owners or agents in just a few clicks.
+                </p>
+
+                <div class="hero-actions d-flex flex-wrap gap-3 mb-4">
+                    <a href="{% url 'listings:search' %}" class="btn btn-primary btn-lg">
+                        <i class="bi bi-search"></i> Start Searching
+                    </a>
+                    <a href="{% url 'listings:submit_start' %}" class="btn btn-outline-primary btn-lg">
+                        <i class="bi bi-plus-circle"></i> List Your Property
+                    </a>
+                </div>
+
+                <div class="hero-stats row g-3">
+                    <div class="col-6 col-md-4">
+                        <div class="hero-stat">
+                            <strong>{{ featured_count }}</strong>
+                            <span>Fresh listings</span>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <div class="hero-stat">
+                            <strong>{{ popular_city_count }}</strong>
+                            <span>Cities covered</span>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <div class="hero-stat">
+                            <strong>Verified</strong>
+                            <span>Cleaner discovery flow</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="hero-visual">
+                    <div class="hero-image-main">
+                        <img
+                            src="https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=1200&q=80"
+                            alt="Modern home interior"
+                            class="img-fluid"
+                        >
+                    </div>
+                    <div class="hero-image-side hero-image-top">
+                        <img
+                            src="https://images.unsplash.com/photo-1460317442991-0ec209397118?auto=format&fit=crop&w=800&q=80"
+                            alt="Aerial view of modern homes"
+                            class="img-fluid"
+                        >
+                    </div>
+                    <div class="hero-image-side hero-image-bottom">
+                        <div class="p-3">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <span class="small text-uppercase text-muted fw-semibold">Popular picks</span>
+                                <i class="bi bi-stars text-primary"></i>
+                            </div>
+                            <h3 class="h5 mb-1">Refined listings, easier decisions</h3>
+                            <p class="small text-muted mb-0">Clean cards, clear pricing, and a more polished browsing flow.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="hero-search-wrap">
+            <div class="card hero-search-card shadow-lg border-0">
+                <div class="card-body p-4 p-lg-5">
+                    <form method="get" action="{% url 'listings:search' %}" class="row g-3 align-items-end">
+                        <div class="col-6 col-md-2">
+                            <label class="form-label small mb-1">Buy / Rent</label>
+                            <select name="listing_type" class="form-select">
+                                <option value="">Any</option>
+                                <option value="sale">Buy</option>
+                                <option value="rent">Rent</option>
+                            </select>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <label class="form-label small mb-1">Property Type</label>
+                            <select name="property_type" class="form-select">
+                                <option value="">Any</option>
+                                {% for pt in property_types %}
+                                <option value="{{ pt.pk }}">{{ pt.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-12 col-md-3">
+                            <label class="form-label small mb-1">Location (City)</label>
+                            <select name="city" class="form-select">
+                                <option value="">Any</option>
+                                {% for city in popular_cities %}
+                                <option value="{{ city.pk }}">{{ city.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-6 col-md-2">
+                            <label class="form-label small mb-1">Min Price</label>
+                            <input type="number" name="min_price" class="form-control" placeholder="0">
+                        </div>
+                        <div class="col-6 col-md-2">
+                            <label class="form-label small mb-1">Max Price</label>
+                            <input type="number" name="max_price" class="form-control" placeholder="Any">
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary w-100 mt-1">
+                                <i class="bi bi-search"></i> Search listings
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section-surface">
+    <div class="container">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-6">
+                <div class="photo-panel">
+                    <img
+                        src="https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1200&q=80"
+                        alt="Bright living room with modern furniture"
+                        class="img-fluid rounded-4"
+                    >
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <span class="section-eyebrow">Better browsing</span>
+                <h2 class="display-6 fw-bold mt-2">A regular, polished UI that feels easier to trust.</h2>
+                <p class="text-muted mt-3 mb-4">
+                    We kept the layout familiar, but added cleaner spacing, softer surfaces, stronger hierarchy, and a more consistent button system across the site.
+                </p>
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <div class="info-tile">
+                            <i class="bi bi-shield-check"></i>
+                            <h3 class="h6 mt-3 mb-2">Verified-first presentation</h3>
+                            <p class="small text-muted mb-0">Featured and verified signals are easier to scan.</p>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="info-tile">
+                            <i class="bi bi-grid-1x2"></i>
+                            <h3 class="h6 mt-3 mb-2">Balanced card layout</h3>
+                            <p class="small text-muted mb-0">Sections breathe more, so the page feels calmer.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container">
+
+{% if featured_properties %}
+<section class="py-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h4 mb-0">Featured Properties</h2>
+    </div>
+    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-4">
+        {% for property in featured_properties %}
+        <div class="col">{% include "listings/_property_card.html" %}</div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<section class="py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h4 mb-0">Properties for Sale</h2>
+        <a href="{% url 'listings:buy' %}" class="small">View all &rarr;</a>
+    </div>
+    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-4">
+        {% for property in for_sale %}
+        <div class="col">{% include "listings/_property_card.html" %}</div>
+        {% empty %}<p class="text-muted">No properties for sale yet.</p>{% endfor %}
+    </div>
+</section>
+
+<section class="py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h4 mb-0">Properties for Rent</h2>
+        <a href="{% url 'listings:rent' %}" class="small">View all &rarr;</a>
+    </div>
+    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-4">
+        {% for property in for_rent %}
+        <div class="col">{% include "listings/_property_card.html" %}</div>
+        {% empty %}<p class="text-muted">No properties for rent yet.</p>{% endfor %}
+    </div>
+</section>
+
+<section class="py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h4 mb-0">Land for Sale</h2>
+        <a href="{% url 'listings:land' %}" class="small">View all &rarr;</a>
+    </div>
+    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-4">
+        {% for property in land %}
+        <div class="col">{% include "listings/_property_card.html" %}</div>
+        {% empty %}<p class="text-muted">No land listings yet.</p>{% endfor %}
+    </div>
+</section>
+
+<section class="py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h4 mb-0">Commercial Properties</h2>
+        <a href="{% url 'listings:commercial' %}" class="small">View all &rarr;</a>
+    </div>
+    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-4">
+        {% for property in commercial %}
+        <div class="col">{% include "listings/_property_card.html" %}</div>
+        {% empty %}<p class="text-muted">No commercial listings yet.</p>{% endfor %}
+    </div>
+</section>
+
+{% if popular_cities %}
+<section class="py-5">
+    <h2 class="h4 mb-3">Browse by Popular Location</h2>
+    <div class="row g-3">
+        {% for city in popular_cities %}
+        <div class="col-6 col-md-3">
+            <a href="{% url 'listings:search' %}?city={{ city.pk }}" class="btn btn-outline-primary w-100">
+                {{ city.name }} <span class="badge bg-light text-primary">{{ city.property_count }}</span>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<section class="py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h4 mb-0">Recently Added Properties</h2>
+    </div>
+    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-4">
+        {% for property in recently_added %}
+        <div class="col">{% include "listings/_property_card.html" %}</div>
+        {% empty %}<p class="text-muted">No properties yet - be the first to list one!</p>{% endfor %}
+    </div>
+</section>
+
+<section class="py-5">
+    <h2 class="h4 mb-4 text-center">How It Works</h2>
+    <div class="row g-4 text-center">
+        <div class="col-md-3"><i class="bi bi-search display-5 text-primary"></i><h5 class="mt-3">Search</h5><p class="small text-muted">Filter by location, price, and type.</p></div>
+        <div class="col-md-3"><i class="bi bi-chat-dots display-5 text-primary"></i><h5 class="mt-3">Connect</h5><p class="small text-muted">Contact owners or agents by call, WhatsApp, or message.</p></div>
+        <div class="col-md-3"><i class="bi bi-house-check display-5 text-primary"></i><h5 class="mt-3">Visit</h5><p class="small text-muted">Schedule a visit and see the property in person.</p></div>
+        <div class="col-md-3"><i class="bi bi-key display-5 text-primary"></i><h5 class="mt-3">Close the Deal</h5><p class="small text-muted">Buy, sell, or rent with confidence.</p></div>
+    </div>
+</section>
+
+<section class="py-5">
+    <h2 class="h4 mb-4 text-center">Why Choose Us?</h2>
+    <div class="row g-4 text-center">
+        <div class="col-md-4"><i class="bi bi-shield-check display-6 text-success"></i><h5 class="mt-3">Verified Listings</h5><p class="small text-muted">Email, phone, and identity verification build trust.</p></div>
+        <div class="col-md-4"><i class="bi bi-phone display-6 text-success"></i><h5 class="mt-3">Mobile-First</h5><p class="small text-muted">Fast, easy to use from any phone, even on slower connections.</p></div>
+        <div class="col-md-4"><i class="bi bi-graph-up display-6 text-success"></i><h5 class="mt-3">Real Reach</h5><p class="small text-muted">Featured placement and analytics to help your listing perform.</p></div>
+    </div>
+</section>
+
+<section class="py-5 text-center cta-panel rounded-4 mb-5">
+    <h2 class="h4 mb-3">Have a property to sell or rent?</h2>
+    <p class="text-muted mb-4">Create a listing and reach people who are already searching.</p>
+    <a href="{% url 'listings:submit_start' %}" class="btn btn-lg btn-primary">List Your Property</a>
+</section>
+
+</div>
+{% endblock %}

@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+{% block title %}{{ title }} | {{ SITE_NAME }}{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+{% endblock %}
+{% block content %}
+<div class="container py-4">
+    <h1 class="h3 mb-4">{{ title }}</h1>
+    <div class="row">
+        <div class="col-lg-3 mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <h6 class="fw-bold mb-3">Filters</h6>
+                    <form method="get">
+                        {{ filter.form|crispy }}
+                        <input type="hidden" name="view" value="{{ view_mode }}">
+                        <button type="submit" class="btn btn-primary w-100">Apply Filters</button>
+                    </form>
+                    {% if user.is_authenticated %}
+                    <form method="post" action="{% url 'favorites:save_search' %}" class="mt-3 border-top pt-3">
+                        {% csrf_token %}
+                        <input type="hidden" name="query_string" value="{{ querystring }}">
+                        <input type="hidden" name="return_url" value="{{ request.path }}?{{ querystring }}">
+                        <input type="text" name="name" class="form-control form-control-sm mb-2" placeholder="Name this search" required>
+                        <button type="submit" class="btn btn-outline-secondary btn-sm w-100"><i class="bi bi-bell"></i> Save Search & Get Alerts</button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-9">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="text-muted small">{{ page_obj.paginator.count }} propert{{ page_obj.paginator.count|pluralize:"y,ies" }} found</span>
+                <div class="btn-group" role="group">
+                    <a href="?{{ querystring }}&view=grid" class="btn btn-sm btn-outline-secondary {% if view_mode == 'grid' %}active{% endif %}"><i class="bi bi-grid"></i> Grid</a>
+                    <a href="?{{ querystring }}&view=list" class="btn btn-sm btn-outline-secondary {% if view_mode == 'list' %}active{% endif %}"><i class="bi bi-list-ul"></i> List</a>
+                    <a href="?{{ querystring }}&view=map" class="btn btn-sm btn-outline-secondary {% if view_mode == 'map' %}active{% endif %}"><i class="bi bi-map"></i> Map</a>
+                </div>
+            </div>
+
+            {% if view_mode == 'map' %}
+                <div id="map-view"></div>
+            {% elif view_mode == 'list' %}
+                <div class="list-group">
+                    {% for property in page_obj %}
+                        <div class="list-group-item mb-3 border rounded">
+                            <div class="row g-0">
+                                <div class="col-md-3">
+                                    {% if property.primary_image %}
+                                        <img src="{{ property.primary_image.image.url }}" class="img-fluid rounded" style="height:140px;object-fit:cover;width:100%;">
+                                    {% endif %}
+                                </div>
+                                <div class="col-md-9 ps-md-3">
+                                    <h5><a href="{{ property.get_absolute_url }}" class="text-decoration-none">{{ property.title }}</a></h5>
+                                    <p class="text-muted small mb-1">{{ property.city }}, {{ property.state }}</p>
+                                    <p class="fw-bold text-primary">${{ property.price|floatformat:0 }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    {% empty %}
+                        <p class="text-muted">No properties match your search.</p>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+                    {% for property in page_obj %}
+                        <div class="col">{% include "listings/_property_card.html" %}</div>
+                    {% empty %}
+                        <p class="text-muted">No properties match your search.</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% if page_obj.paginator.num_pages > 1 %}
+            <nav class="mt-4">
+                <ul class="pagination">
+                    {% for num in page_obj.paginator.page_range %}
+                        <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                            <a class="page-link" href="?{{ querystring }}&page={{ num }}">{{ num }}</a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+{% if view_mode == 'map' %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    const map = L.map('map-view').setView([20, 0], 2);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+    const markers = [];
+    {% for property in map_properties %}
+        {
+            const m = L.marker([{{ property.latitude }}, {{ property.longitude }}]).addTo(map);
+            m.bindPopup('<a href="{{ property.get_absolute_url }}">{{ property.title|escapejs }}</a><br>${{ property.price|floatformat:0 }}');
+            markers.push(m);
+        }
+    {% endfor %}
+    if (markers.length) {
+        const group = L.featureGroup(markers);
+        map.fitBounds(group.getBounds().pad(0.2));
+    }
+</script>
+{% endif %}
+{% endblock %}

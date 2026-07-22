@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Pricing | {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <h1 class="h3 mb-2 text-center">Pricing</h1>
+    <p class="text-muted text-center mb-5">Choose a listing package when you submit a property, or subscribe as an agent/developer for more listings and tools.</p>
+
+    <h2 class="h5 mb-3">Listing Packages</h2>
+    <div class="row g-4 mb-5">
+        {% for package in packages %}
+        <div class="col-md-4">
+            <div class="card h-100 {% if package.is_featured_placement %}border-warning{% endif %}">
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title">{{ package.name }}</h5>
+                    <p class="display-6">${{ package.price|floatformat:0 }}</p>
+                    <ul class="list-unstyled small flex-grow-1">
+                        <li><i class="bi bi-check2 text-success"></i> Up to {{ package.max_photos }} photos</li>
+                        <li><i class="bi bi-check2 text-success"></i> Active for {{ package.duration_days }} days</li>
+                        {% if package.is_featured_placement %}<li><i class="bi bi-check2 text-success"></i> Featured badge & priority placement</li>{% endif %}
+                        {% if package.homepage_promotion %}<li><i class="bi bi-check2 text-success"></i> Homepage promotion</li>{% endif %}
+                        {% if package.priority_search_placement %}<li><i class="bi bi-check2 text-success"></i> Priority search placement</li>{% endif %}
+                    </ul>
+                    <p class="small text-muted">{{ package.description }}</p>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <h2 class="h5 mb-3">Agent & Developer Subscriptions</h2>
+    <div class="row g-4">
+        {% for plan in plans %}
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title">{{ plan.name }}</h5>
+                    <p class="display-6">${{ plan.monthly_price|floatformat:0 }}<span class="fs-6 text-muted">/mo</span></p>
+                    <ul class="list-unstyled small flex-grow-1">
+                        <li><i class="bi bi-check2 text-success"></i> Up to {{ plan.max_active_listings }} active listings</li>
+                        {% if plan.includes_lead_dashboard %}<li><i class="bi bi-check2 text-success"></i> Lead management dashboard</li>{% endif %}
+                        {% if plan.includes_listing_analytics %}<li><i class="bi bi-check2 text-success"></i> Listing analytics</li>{% endif %}
+                        {% if plan.discounted_featured_pct %}<li><i class="bi bi-check2 text-success"></i> {{ plan.discounted_featured_pct }}% off Featured upgrades</li>{% endif %}
+                    </ul>
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'payments:checkout_subscription' plan.pk %}" class="btn btn-primary mt-auto">Subscribe</a>
+                    {% else %}
+                        <a href="{% url 'accounts:signup' %}" class="btn btn-primary mt-auto">Sign Up to Subscribe</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <p class="text-muted">Subscription plans coming soon.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

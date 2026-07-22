@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ property.title }} Performance | {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <h1 class="h3 mb-4">{{ property.title }} — Performance</h1>
+    <div class="row g-3 mb-4">
+        <div class="col-md-3"><div class="card text-center p-3"><div class="fs-3 fw-bold">{{ property.views_count }}</div><div class="small text-muted">Views</div></div></div>
+        <div class="col-md-3"><div class="card text-center p-3"><div class="fs-3 fw-bold">{{ inquiries|length }}</div><div class="small text-muted">Inquiries</div></div></div>
+        <div class="col-md-3"><div class="card text-center p-3"><div class="fs-3 fw-bold">{{ property.get_status_display }}</div><div class="small text-muted">Status</div></div></div>
+        <div class="col-md-3"><div class="card text-center p-3"><div class="fs-3 fw-bold">{% if property.is_active_featured %}Yes{% else %}No{% endif %}</div><div class="small text-muted">Featured</div></div></div>
+    </div>
+
+    <h2 class="h5 mb-3">Inquiries</h2>
+    <div class="table-responsive">
+        <table class="table">
+            <thead><tr><th>Type</th><th>From</th><th>Message</th><th>Date</th></tr></thead>
+            <tbody>
+                {% for inquiry in inquiries %}
+                <tr>
+                    <td><span class="badge bg-secondary">{{ inquiry.get_inquiry_type_display }}</span></td>
+                    <td>{{ inquiry.name }} ({{ inquiry.email }})</td>
+                    <td>{{ inquiry.message|truncatewords:15 }}</td>
+                    <td class="small text-muted">{{ inquiry.created_at|date:"M d, Y" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4" class="text-center text-muted py-3">No inquiries yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,8 @@
+Hi {{ user.username }},
+
+New properties match your saved search "{{ saved_search.name }}" on {{ SITE_NAME }}:
+
+{% for property in properties %}- {{ property.title }} - ${{ property.price }} ({{ property.city }})
+{% endfor %}
+
+Log in to view details and contact the owner/agent.

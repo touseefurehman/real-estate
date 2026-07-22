@@ -1,0 +1,26 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="module aligned">
+    <h1>{{ title }}</h1>
+    <p class="help">Upload a CSV file with these headers: <code>{{ csv_headers|join:", " }}</code></p>
+
+    {% if error %}
+        <div class="errornote">{{ error }}</div>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data" class="mt-4">
+        {% csrf_token %}
+        <div class="form-row">
+            <label for="id_csv_file">CSV file</label>
+            <input type="file" name="csv_file" accept=".csv" required id="id_csv_file">
+        </div>
+        <div class="submit-row">
+            <input type="submit" value="{% trans 'Import CSV' %}" class="default">
+            <a class="button" href="{{ csv_export_url }}">{% trans 'Export CSV' %}</a>
+            <a class="button cancel-link" href="{{ changelist_url }}">{% trans 'Cancel' %}</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

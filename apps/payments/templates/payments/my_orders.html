@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}My Orders | {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <h1 class="h3 mb-4">My Orders</h1>
+    <div class="table-responsive">
+        <table class="table">
+            <thead><tr><th>Order</th><th>Type</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
+            <tbody>
+                {% for order in orders %}
+                <tr>
+                    <td>#{{ order.pk }}</td>
+                    <td>{{ order.get_kind_display }}</td>
+                    <td>${{ order.amount }}</td>
+                    <td><span class="badge {% if order.status == 'paid' %}bg-success{% elif order.status == 'failed' %}bg-danger{% else %}bg-secondary{% endif %}">{{ order.get_status_display }}</span></td>
+                    <td>{{ order.created_at|date:"M d, Y" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="text-center text-muted py-4">No orders yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

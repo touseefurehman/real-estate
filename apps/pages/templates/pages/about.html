@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}About Us | {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <h1 class="h3 mb-4">About {{ SITE_NAME }}</h1>
+            <p>{{ SITE_NAME }} is an online real estate marketplace connecting property seekers with owners, agents,
+                and developers. Our platform lets you discover, list, buy, sell, and rent houses, apartments, land,
+                and commercial properties in one place.</p>
+            <p>Our mission is to become a trusted destination where people can easily discover, advertise, buy,
+                sell, and rent properties — built on trust, transparency, and a great mobile-first experience.</p>
+            <h2 class="h5 mt-4">How we build trust</h2>
+            <ul>
+                <li>Email and phone verification for every account</li>
+                <li>Optional identity verification for owners, agents, and developers</li>
+                <li>A report-listing system so the community can flag fraud or incorrect information</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

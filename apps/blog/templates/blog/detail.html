@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{{ post.title }} | {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <h1 class="h3 mb-2">{{ post.title }}</h1>
+            <p class="text-muted small mb-4">{{ post.published_at|date:"F d, Y" }} · {{ post.author }}</p>
+            {% if post.cover_image %}<img src="{{ post.cover_image.url }}" class="img-fluid rounded mb-4">{% endif %}
+            <div class="post-content">{{ post.content|linebreaks }}</div>
+        </div>
+    </div>
+</div>
+{% endblock %}

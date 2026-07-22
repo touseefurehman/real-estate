@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Terms and Conditions | {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <h1 class="h3 mb-4">Terms and Conditions</h1>
+            <p class="text-muted small">Last updated: {% now "F d, Y" %}</p>
+            <p><em>This is placeholder legal text. Have it reviewed by a qualified lawyer in your jurisdiction before launch.</em></p>
+            <h2 class="h5 mt-4">1. Acceptance of Terms</h2>
+            <p>By accessing or using {{ SITE_NAME }}, you agree to be bound by these Terms and Conditions.</p>
+            <h2 class="h5 mt-4">2. Listings</h2>
+            <p>Property owners, agents, and developers are solely responsible for the accuracy of the information
+                they submit. {{ SITE_NAME }} does not guarantee the accuracy, completeness, or legality of any listing.</p>
+            <h2 class="h5 mt-4">3. Verification</h2>
+            <p>Verification badges indicate that certain checks were performed and do not constitute a guarantee of
+                ownership or the legal condition of a property.</p>
+            <h2 class="h5 mt-4">4. Payments</h2>
+            <p>Fees for listing packages and subscriptions are described on our Pricing page and are subject to our
+                Refund Policy.</p>
+            <h2 class="h5 mt-4">5. Prohibited Conduct</h2>
+            <p>Users may not post fraudulent, misleading, or duplicate listings, or misuse the contact or reporting
+                systems.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

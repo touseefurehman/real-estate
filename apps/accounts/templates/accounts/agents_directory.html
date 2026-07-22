@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Agents & Developers | {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <h1 class="h3 mb-4">Agents & Developers</h1>
+    <div class="row g-4">
+        {% for profile in profiles %}
+        <div class="col-sm-6 col-lg-4">
+            <div class="card h-100 text-center p-3">
+                {% if profile.company_logo %}
+                    <img src="{{ profile.company_logo.url }}" class="mx-auto mb-2" style="height:80px;object-fit:contain;" alt="{{ profile.company_name }}">
+                {% else %}
+                    <i class="bi bi-building display-4 text-secondary mb-2"></i>
+                {% endif %}
+                <h5 class="card-title mb-1">{{ profile.company_name|default:profile.user.get_full_name|default:profile.user.username }}</h5>
+                {% if profile.user.is_identity_verified %}<span class="badge badge-verified mb-2">Verified</span>{% endif %}
+                <a href="{{ profile.get_absolute_url }}" class="btn btn-outline-primary btn-sm mt-auto">View Profile</a>
+            </div>
+        </div>
+        {% empty %}
+        <p class="text-muted">No public agent profiles yet.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

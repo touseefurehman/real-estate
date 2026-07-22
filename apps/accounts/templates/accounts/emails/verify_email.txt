@@ -1,0 +1,7 @@
+Hi {{ user.username }},
+
+Please verify your email address for {{ SITE_NAME }} by clicking the link below:
+
+{{ verify_url }}
+
+If you didn't create this account, you can ignore this email.
