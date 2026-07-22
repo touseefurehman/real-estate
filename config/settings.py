@@ -12,10 +12,14 @@ environ.Env.read_env(BASE_DIR / '.env')
 
 SECRET_KEY = env('SECRET_KEY', default='django-insecure-temporary-key-for-local-development-only-12345')
 DEBUG = env.bool('DEBUG', default=False)
-ALLOWED_HOSTS = env.list('ALLOWED_HOSTS', default=['localhost', '127.0.0.1'])
+ALLOWED_HOSTS = env.list('ALLOWED_HOSTS', default=['localhost', '127.0.0.1', '.up.railway.app'])
 CSRF_TRUSTED_ORIGINS = env.list(
     'CSRF_TRUSTED_ORIGINS',
-    default=[f'https://{host.lstrip(".")}' for host in ALLOWED_HOSTS if host not in {'localhost', '127.0.0.1', '*'}],
+    default=[
+        f'https://{host.lstrip(".")}'
+        for host in ALLOWED_HOSTS
+        if host not in {'localhost', '127.0.0.1', '*'}
+    ] + ['https://*.up.railway.app'],
 )
 DATABASES = {
     'default': env.db('DATABASE_URL', default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}")

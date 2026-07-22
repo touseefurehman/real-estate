@@ -46,6 +46,8 @@ ALLOWED_HOSTS=your-app.up.railway.app
 CSRF_TRUSTED_ORIGINS=https://your-app.up.railway.app
 ```
 
+If you do not want to set those manually right away, the app now also accepts Railway subdomains by default.
+
 ## CSV import/export
 
 - Sample import file: [`data/sample_properties.csv`](data/sample_properties.csv)
